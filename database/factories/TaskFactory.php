@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Models\Task;
 use App\Models\User;
@@ -24,6 +25,8 @@ class TaskFactory extends Factory
             'title' => fake()->sentence(5),
             'description' => fake()->optional(0.8)->paragraph(1),
             'status' => TaskStatus::Pending,
+            'priority' => TaskPriority::Medium,
+            'tag' => fake()->optional(0.7)->randomElement(['Backend', 'Database', 'Frontend', 'Testing', 'Docs']),
         ];
     }
 
@@ -54,6 +57,26 @@ class TaskFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'status' => TaskStatus::Completed,
+        ]);
+    }
+
+    /**
+     * Set the task priority to High.
+     */
+    public function highPriority(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'priority' => TaskPriority::High,
+        ]);
+    }
+
+    /**
+     * Set the task priority to Low.
+     */
+    public function lowPriority(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'priority' => TaskPriority::Low,
         ]);
     }
 }

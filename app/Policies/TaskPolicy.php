@@ -30,4 +30,12 @@ class TaskPolicy
     {
         return $task->user_id === $user->id;
     }
+
+    /**
+     * Determine whether the user can restore a soft-deleted task.
+     */
+    public function restore(User $user, Task $task): bool
+    {
+        return $task->user_id === $user->id;
+    }
 }

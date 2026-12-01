@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -10,12 +11,15 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['user_id', 'title', 'description', 'status'])]
+#[Fillable(['user_id', 'title', 'description', 'status', 'priority', 'tag'])]
 class Task extends Model
 {
     /** @use HasFactory<TaskFactory> */
     use HasFactory;
+
+    use SoftDeletes;
 
     /**
      * Default model attributes for unsaved instances.
@@ -24,6 +28,7 @@ class Task extends Model
      */
     protected $attributes = [
         'status' => TaskStatus::Pending->value,
+        'priority' => TaskPriority::Medium->value,
     ];
 
     /**
@@ -35,6 +40,7 @@ class Task extends Model
     {
         return [
             'status' => TaskStatus::class,
+            'priority' => TaskPriority::class,
         ];
     }
 
@@ -77,5 +83,47 @@ class Task extends Model
         }
 
         return $query->where('status', $resolved->value);
+    }
+
+    /**
+     * Filter tasks by a specific priority value when provided.
+     */
+    #[Scope]
+    protected function withPriority(Builder $query, ?string $priority): Builder
+    {
+        $resolved = TaskPriority::tryFrom((string) $priority);
+
+        if ($resolved === null) {
+            return $query;
+        }
+
+        return $query->where('priority', $resolved->value);
+    }
+
+    /**
+     * Filter tasks by tag name when provided.
+     */
+    #[Scope]
+    protected function withTag(Builder $query, ?string $tag): Builder
+    {
+        $normalized = trim((string) $tag);
+
+        if ($normalized === '') {
+            return $query;
+        }
+
+        return $query->where('tag', $normalized);
+    }
+
+    /**
+     * Sort tasks by priority rank (High, Medium, Low) then newest first.
+     */
+    #[Scope]
+    protected function orderedByPriority(Builder $query): Builder
+    {
+        return $query
+            ->orderByRaw("CASE priority WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 ELSE 3 END")
+            ->latest('created_at')
+            ->latest('id');
     }
 }
