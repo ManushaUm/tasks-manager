@@ -14,7 +14,6 @@ A clean, modern task management web application built with **Laravel 13**, **MyS
 - [How to Use the App](#how-to-use-the-app)
 - [Implementation Decisions, UX Refinements & Assumptions](#implementation-decisions-ux-refinements--assumptions)
 - [Testing & Code Quality](#testing--code-quality)
-- [Developer Documentation](#developer-documentation)
 
 ---
 
